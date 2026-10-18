@@ -1,0 +1,9 @@
+{
+  "name": "星夜雷諾曼",
+  "short_name": "星夜雷諾曼",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#08142d",
+  "theme_color": "#08142d",
+  "lang": "zh-Hant"
+}
