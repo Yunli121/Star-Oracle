@@ -65,3 +65,13 @@ $('#sigOpen').onclick=()=>$('#sigDialog').showModal();$('#sigClose').onclick=()=
 const shuffleStageV8=document.querySelector('#shuffleStage');
 for(const type of ['selectstart','contextmenu','dragstart']) shuffleStageV8.addEventListener(type,e=>e.preventDefault());
 pile.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
+
+// V10: configure your own services before accepting paid requests.
+const commissionConfig={email:'',services:[['生活指引','待確認'],['二選一','待確認'],['關係探索','待確認'],['大桌牌陣','待確認']],payments:['待確認']};
+const cf=$('#commissionForm');let commissionReading='';
+function initCommission(){const list=$('#commissionServices');commissionConfig.services.forEach(([name,price])=>{const d=document.createElement('div');d.className='commission-service';d.textContent=name+' ｜ '+price;list.append(d);$('#commissionService').add(new Option(name+' ｜ '+price,name));});commissionConfig.payments.forEach(x=>$('#commissionPayment').add(new Option(x,x)));$('#commissionConfigNotice').textContent=commissionConfig.email?'提交會開啟郵件草稿，需自行寄出。':'服務尚未開放正式收件；目前可產生及複製委託草稿，不會傳送資料。';$('#commissionSubmit').textContent=commissionConfig.email?'開啟委託郵件':'產生委託內容';}
+initCommission();
+$('#commissionOpen').onclick=()=>{cf.reset();cf.elements.question.value=$('#question').value;commissionReading=promptText();$('#commissionDraft').hidden=true;$('#commissionCopy').hidden=true;$('#commissionStatus').textContent='';setView('commission');};
+$('#commissionBack').onclick=()=>{setView('home');$('#resultActions').scrollIntoView({block:'end'});};
+cf.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(cf);const fields=[['稱呼','nickname'],['Email','email'],['問題類型','category'],['占卜方案','service'],['付款方式','payment'],['問題','question'],['背景','background'],['希望了解','goal'],['補充','extra']];const body=fields.map(([label,key])=>label+'：'+(d.get(key)||'（未填）')).join('\n')+'\n\n【本次占卜紀錄】\n'+commissionReading;$('#commissionDraft').value=body;$('#commissionDraft').hidden=false;$('#commissionCopy').hidden=false;if(commissionConfig.email){$('#commissionStatus').textContent='請確認郵件內容並自行寄出。';location.href='mailto:'+commissionConfig.email+'?subject='+encodeURIComponent('星夜雷諾曼占卜委託')+'&body='+encodeURIComponent(body);}else{$('#commissionStatus').textContent='委託草稿已產生，尚未送出。';}});
+$('#commissionCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#commissionDraft').value);$('#commissionStatus').textContent='已複製委託內容，尚未送出。';}catch{$('#commissionDraft').focus();$('#commissionDraft').select();$('#commissionStatus').textContent='請手動複製。';}};
