@@ -17,15 +17,20 @@ let mixTimer=null;
 function resetStages(){clearInterval(mixTimer);mixTimer=null;$('#shuffleStage').hidden=true;$('#pickStage').hidden=true;$('.reading-head').hidden=true;}
 $('#question').oninput=()=>$('#charCount').textContent=$('#question').value.length+' / 200';
 cards.forEach((c,i)=>$('#signifier').add(new Option((i+1)+' '+c[0],String(i))));
-function draw(){resetStages();shuffle();drawn=[];$('#questionPanel').hidden=true;$('#reading').innerHTML='';$('#resultActions').hidden=true;$('#flipActions').hidden=true;$('#status').textContent='';$('#shuffleStage').hidden=false;$('#shufflePile').innerHTML=deck.map(()=>'<img src="cards/card-back.webp" alt="">').join('');mix();window.scrollTo(0,0);}
+function draw(){resetStages();shuffle();drawn=[];$('#questionPanel').hidden=true;$('#reading').innerHTML='';$('#resultActions').hidden=true;$('#flipActions').hidden=true;$('#status').textContent='';$('#shuffleStage').hidden=false;$('#shufflePile').innerHTML=deck.map(()=>'<img src="cards/card-back.webp" alt="" draggable="false">').join('');mix();window.scrollTo(0,0);}
 function mix(){shuffle();$$('#shufflePile img').forEach((a,i)=>{let angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());a.style.left=(39+Math.cos(angle)*r*29)+'%';a.style.top=(35+Math.sin(angle)*r*30)+'%';a.style.transform=`rotate(${Math.random()*100-50}deg)`;a.style.zIndex=String(Math.floor(Math.random()*36));});}
 const pile=$('#shufflePile');pile.onpointerdown=e=>{pile.setPointerCapture(e.pointerId);mix();clearInterval(mixTimer);mixTimer=setInterval(mix,170)};for(const ev of ['pointerup','pointercancel','lostpointercapture'])pile.addEventListener(ev,()=>{clearInterval(mixTimer);mixTimer=null});
 const wheel=$('#fanScroll');
 function stopWheel(){}
-$('#collectBtn').onclick=()=>{resetStages();$('#pickStage').hidden=false;let sig=$('#signifier').value;if(sig!==''){let c=cards[+sig];deck=deck.filter(x=>x!==c);drawn.push(c)};$('#fan').innerHTML=deck.map((c,i)=>`<button type="button" aria-label="選擇第 ${i+1} 張牌" data-pick="${i}" style="--tilt:${Math.sin(i*.45)*9}deg;--drop:${(1-Math.cos(i*.45))*8}px"><img src="cards/card-back.webp" alt="牌背" draggable="false"></button>`).join('');wheel.scrollLeft=0;updatePick();};
+$('#collectBtn').onclick=()=>{resetStages();$('#pickStage').hidden=false;let sig=$('#signifier').value;if(sig!==''){let c=cards[+sig];deck=deck.filter(x=>x!==c);drawn.push(c)};$('#fan').innerHTML=deck.map((c,i)=>`<button type="button" aria-label="選擇第 ${i+1} 張牌" data-pick="${i}" ><img src="cards/card-back.webp" alt="牌背" draggable="false"></button>`).join('');wheel.scrollLeft=0;updatePick();};
 function updatePick(){let n=current[4];$('#pickCount').textContent=`抽出 ${n} 張（${drawn.length} / ${n}）`;$('#pickSlots').className='reading layout-'+current[0]+(n===36?' full-spread':'');$('#pickSlots').innerHTML=Array.from({length:n},(_,i)=>`<div class="card-slot"><div class="pick-slot">${i<drawn.length?'<img src="cards/card-back.webp" alt="已選牌">':''}</div></div>`).join('');if(drawn.length===n)showDrawn();}
 $('#fan').onclick=e=>{let b=e.target.closest('[data-pick]');if(!b||b.disabled||drawn.length>=current[4])return;b.disabled=true;drawn.push(deck[+b.dataset.pick]);updatePick()};$('#autoPick').onclick=()=>{let remaining=deck.filter(c=>!drawn.includes(c));drawn.push(...remaining.slice(0,current[4]-drawn.length));updatePick()};
 
 function syncSig(){const v=$('#signifier').value;$('#sigOpen').textContent=v===''?'自選一張':cards[+v][0]+' · 更換';$('#sigNone').className=v===''?'primary':'outline';$('#sigOpen').className=v===''?'outline':'primary';}
 $('#sigGrid').innerHTML=cards.map((c,i)=>`<button type="button" data-sig="${i}"><img src="cards/${c[3]}" alt="${c[0]}"><span>${i+1}. ${c[0]}</span></button>`).join('');
 $('#sigOpen').onclick=()=>$('#sigDialog').showModal();$('#sigClose').onclick=()=>$('#sigDialog').close();$('#sigNone').onclick=()=>{$('#signifier').value='';syncSig()};$('#sigGrid').onclick=e=>{const b=e.target.closest('[data-sig]');if(!b)return;$('#signifier').value=b.dataset.sig;syncSig();$('#sigDialog').close()};
+
+// Prevent native long-press selection without disabling native deck scrolling.
+const shuffleStageV8=document.querySelector('#shuffleStage');
+for(const type of ['selectstart','contextmenu','dragstart']) shuffleStageV8.addEventListener(type,e=>e.preventDefault());
+pile.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
