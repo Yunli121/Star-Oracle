@@ -53,3 +53,10 @@
 #fan button{left:0;top:0;width:var(--card-width);height:auto;aspect-ratio:2/3;transform-origin:50% 50%;transition:none!important;will-change:transform;border-radius:8px;box-shadow:0 2px 4px #0005}
 #fan button img{width:100%;height:100%;pointer-events:none;border-radius:inherit}
 #pickSlots:not(.full-spread){max-width:190px!important;gap:8px;margin:12px auto!important}
+
+/* V7 native scrolling: no per-frame JS or layered shadows */
+#fanScroll{height:auto;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior-x:contain;cursor:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:12px 0 18px;margin:12px 0 0}
+#fanScroll::-webkit-scrollbar{display:none}
+#fan{position:relative;inset:auto;display:flex;align-items:flex-start;width:max-content;height:auto;padding:12px 18px 20px;gap:0;--card-width:clamp(76px,24vw,108px)}
+#fan button{position:relative;left:auto;top:auto;flex:0 0 var(--card-width);width:var(--card-width);height:auto;margin:0 0 0 -28px;transform:translateY(var(--drop)) rotate(var(--tilt));transform-origin:center;will-change:auto;box-shadow:none;touch-action:pan-x;transition:none!important;min-width:0}
+#fan button:first-child{margin-left:0}#fan button:disabled{display:block;visibility:hidden;pointer-events:none}#fan button img{pointer-events:none;user-select:none;-webkit-user-drag:none}
